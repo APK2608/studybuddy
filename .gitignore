@@ -1,6 +1,16 @@
+
+# Environment variables
 .env
-chroma_db/
+
+# Python virtual environment
+.venv/
+
+# Python cache
 __pycache__/
 *.py[cod]
-.venv/
-venv/
+
+# IDE settings
+.vscode/
+
+# Other
+.DS_Store
