@@ -1,27 +1,50 @@
 
-# studybuddy/llm.py
-
 import os
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 
-# Load environment variables
 load_dotenv()
 
 
-def get_llm(temperature=0.3):
+def get_llm(temperature=0.3, provider=None, model=None):
 
-    api_key = os.getenv("GROQ_API_KEY")
+    provider = (
+        provider or os.getenv("LLM_PROVIDER", "groq")
+    ).lower()
 
-    if not api_key:
-        raise ValueError(
-            "GROQ_API_KEY not found. Check your .env file."
+    if provider == "groq":
+
+        api_key = os.getenv("GROQ_API_KEY")
+
+        if not api_key:
+            raise ValueError("GROQ_API_KEY is missing")
+
+        model_name = model or os.getenv(
+            "GROQ_MODEL",
+            "openai/gpt-oss-120b"
         )
 
-    llm = ChatGroq(
-        model="qwen/qwen3.8-27b",
-        temperature=temperature,
-        api_key=api_key
-    )
+        return ChatGroq(
+            model=model_name,
+            temperature=temperature,
+            api_key=api_key
+        )
 
-    return llm
+    elif provider == "ollama":
+
+        # Import only when Ollama is requested
+        from langchain_ollama import ChatOllama
+
+        model_name = model or os.getenv(
+            "OLLAMA_MODEL", "llama3.2"
+        )
+
+        return ChatOllama(
+            model=model_name,
+            temperature=temperature
+        )
+
+    else:
+        raise ValueError(
+            "Provider must be groq or ollama"
+        )
