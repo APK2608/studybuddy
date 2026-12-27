@@ -2,16 +2,22 @@
 # studybuddy/chains.py
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
+from langchain_core.output_parsers import (
+    StrOutputParser,
+    PydanticOutputParser
+)
 from langchain_core.runnables import RunnableLambda
 
 from studybuddy.llm import get_llm
+from studybuddy.schemas import FlashcardSet
 
 
-# Initialize the LLM
+# --------------------------------
+# LLM INITIALIZATION
+# --------------------------------
+
 llm = get_llm(temperature=0.3)
 
-# Initialize output parser
 parser = StrOutputParser()
 
 
@@ -66,7 +72,6 @@ revision_prompt = ChatPromptTemplate.from_template(
     """
 )
 
-
 study_chain = (
     explain_chain
     | RunnableLambda(lambda text: {"text": text})
@@ -74,3 +79,79 @@ study_chain = (
     | llm
     | parser
 )
+
+
+# --------------------------------
+# CHAIN 3: FLASHCARD GENERATION
+# --------------------------------
+
+flashcard_parser = PydanticOutputParser(
+    pydantic_object=FlashcardSet
+)
+
+flashcard_prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        """
+        You are StudyBuddy, an expert educational flashcard creator.
+
+        Generate accurate, useful and beginner-friendly flashcards.
+
+        Requirements:
+        - Create exactly the requested number of cards.
+        - Questions must test important concepts.
+        - Answers must be short and understandable.
+        - Avoid duplicate questions.
+        - Use practical examples when useful.
+        - Follow the requested educational level.
+
+        Return the result in the required structured format.
+
+        {format_instructions}
+        """
+    ),
+    (
+        "human",
+        """
+        Topic: {topic}
+        Educational level: {level}
+        Number of flashcards: {number_of_cards}
+
+        Generate the flashcards.
+        """
+    )
+])
+
+flashcard_chain = (
+    flashcard_prompt.partial(
+        format_instructions=flashcard_parser.get_format_instructions()
+    )
+    | llm
+    | flashcard_parser
+)
+
+
+# --------------------------------
+# FUNCTION: MAKE FLASHCARDS
+# --------------------------------
+
+def make_flashcards(
+    topic,
+    number_of_cards=5,
+    level="Beginner"
+):
+    """
+    Generate structured flashcards for a given topic.
+
+    Returns a FlashcardSet containing:
+    - topic
+    - cards
+    """
+
+    result = flashcard_chain.invoke({
+        "topic": topic,
+        "number_of_cards": number_of_cards,
+        "level": level
+    })
+
+    return result
