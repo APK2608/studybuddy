@@ -8,12 +8,14 @@ from langchain_core.output_parsers import (
 )
 from langchain_core.runnables import RunnableLambda
 
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from studybuddy.llm import get_llm
 from studybuddy.schemas import FlashcardSet
 
 
 # --------------------------------
-# LLM INITIALIZATION
+# 1. LLM INITIALIZATION
 # --------------------------------
 
 llm = get_llm(temperature=0.3)
@@ -22,7 +24,7 @@ parser = StrOutputParser()
 
 
 # --------------------------------
-# CHAIN 1: EXPLAIN CHAIN
+# 2. EXPLAIN CHAIN
 # --------------------------------
 
 explain_prompt = ChatPromptTemplate.from_messages([
@@ -51,7 +53,7 @@ explain_chain = explain_prompt | llm | parser
 
 
 # --------------------------------
-# CHAIN 2: STUDY CHAIN
+# 3. STUDY CHAIN
 # --------------------------------
 
 revision_prompt = ChatPromptTemplate.from_template(
@@ -82,7 +84,7 @@ study_chain = (
 
 
 # --------------------------------
-# CHAIN 3: FLASHCARD GENERATION
+# 4. FLASHCARD GENERATION
 # --------------------------------
 
 flashcard_parser = PydanticOutputParser(
@@ -131,23 +133,11 @@ flashcard_chain = (
 )
 
 
-# --------------------------------
-# FUNCTION: MAKE FLASHCARDS
-# --------------------------------
-
 def make_flashcards(
     topic,
     number_of_cards=5,
     level="Beginner"
 ):
-    """
-    Generate structured flashcards for a given topic.
-
-    Returns a FlashcardSet containing:
-    - topic
-    - cards
-    """
-
     result = flashcard_chain.invoke({
         "topic": topic,
         "number_of_cards": number_of_cards,
@@ -155,3 +145,86 @@ def make_flashcards(
     })
 
     return result
+
+
+# --------------------------------
+# 5. SUMMARISATION CHAIN
+# --------------------------------
+
+summarise_prompt = ChatPromptTemplate.from_template(
+    """
+    You are StudyBuddy, an educational document summarisation assistant.
+
+    Summarise the following content for a student.
+
+    Structure your response using:
+
+    1. Document Overview
+    2. Main Concepts
+    3. Important Definitions
+    4. Key Points
+    5. Practical Examples
+    6. Final Takeaways
+
+    Instructions:
+    - Use beginner-friendly language.
+    - Preserve important technical information.
+    - Do not invent facts.
+    - Avoid unnecessary repetition.
+
+    Content:
+    {text}
+    """
+)
+
+summarise_chain = (
+    summarise_prompt
+    | llm
+    | parser
+)
+
+
+# --------------------------------
+# 6. MAP-REDUCE SUMMARISATION
+# --------------------------------
+
+def summarise_documents(documents):
+
+    if not documents:
+        return "No documents found."
+
+    # Extract text from documents
+    full_text = "\n\n".join(
+        doc.page_content
+        for doc in documents
+        if doc.page_content.strip()
+    )
+
+    if not full_text.strip():
+        return "No readable text found in the documents."
+
+    # Split into manageable chunks
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=4000,
+        chunk_overlap=300
+    )
+
+    chunks = splitter.split_text(full_text)
+
+    # MAP: Summarise each chunk
+    chunk_summaries = summarise_chain.batch(
+        [
+            {"text": chunk}
+            for chunk in chunks
+        ],
+        config={
+            "max_concurrency": 3
+        }
+    )
+
+    # REDUCE: Summarise the chunk summaries
+    final_summary = summarise_chain.invoke({
+        "text": "\n\n".join(chunk_summaries)
+    })
+
+    return final_summary

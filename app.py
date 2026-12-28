@@ -10,7 +10,14 @@ from langchain_core.messages import (
 )
 
 from studybuddy.llm import get_llm
-from studybuddy.chains import study_chain, make_flashcards
+
+from studybuddy.chains import (
+    study_chain,
+    make_flashcards,
+    summarise_documents
+)
+
+from studybuddy.loaders import load_all
 
 
 # --------------------------------
@@ -89,7 +96,21 @@ if "messages" not in st.session_state:
 
 
 # --------------------------------
-# 5. SIDEBAR
+# 5. SESSION STATE INITIALIZATION
+# --------------------------------
+
+if "flashcards" not in st.session_state:
+    st.session_state.flashcards = None
+
+if "document_summary" not in st.session_state:
+    st.session_state.document_summary = None
+
+if "summary_sources" not in st.session_state:
+    st.session_state.summary_sources = []
+
+
+# --------------------------------
+# 6. SIDEBAR
 # --------------------------------
 
 with st.sidebar:
@@ -98,12 +119,20 @@ with st.sidebar:
 
     mode = st.radio(
         "Choose your learning mode",
-        ["Chat", "Explain", "Flashcards"]
+        [
+            "Chat",
+            "Explain",
+            "Flashcards",
+            "Summarise Notes"
+        ]
     )
 
     st.divider()
 
-    if st.button("🗑️ Clear Chat", use_container_width=True):
+    if st.button(
+        "🗑️ Clear Chat",
+        use_container_width=True
+    ):
 
         st.session_state.messages = []
 
@@ -111,34 +140,34 @@ with st.sidebar:
 
         st.rerun()
 
-    st.caption("StudyBuddy v0.1")
+    st.caption("StudyBuddy v0.2")
 
 
 # --------------------------------
-# 6. CHAT MODE
+# 7. CHAT MODE
 # --------------------------------
 
 if mode == "Chat":
 
     st.subheader("💬 Chat with StudyBuddy")
 
-    # Display previous conversation
-
     for message in st.session_state.messages:
 
         with st.chat_message(message["role"]):
             st.write(message["content"])
 
-    # Accept new question
-
-    if question := st.chat_input("What would you like to study?"):
+    if question := st.chat_input(
+        "What would you like to study?"
+    ):
 
         st.session_state.messages.append({
             "role": "user",
             "content": question
         })
 
-        save_chat_history(st.session_state.messages)
+        save_chat_history(
+            st.session_state.messages
+        )
 
         with st.chat_message("user"):
             st.write(question)
@@ -146,8 +175,6 @@ if mode == "Chat":
         history = [
             SystemMessage(content=SYSTEM_PROMPT)
         ]
-
-        # Send last four conversation messages
 
         for message in st.session_state.messages[-4:]:
 
@@ -165,7 +192,9 @@ if mode == "Chat":
 
         with st.chat_message("assistant"):
 
-            with st.spinner("StudyBuddy is thinking..."):
+            with st.spinner(
+                "StudyBuddy is thinking..."
+            ):
 
                 try:
 
@@ -180,7 +209,9 @@ if mode == "Chat":
                         "content": reply
                     })
 
-                    save_chat_history(st.session_state.messages)
+                    save_chat_history(
+                        st.session_state.messages
+                    )
 
                 except Exception as error:
 
@@ -188,7 +219,7 @@ if mode == "Chat":
 
 
 # --------------------------------
-# 7. EXPLAIN MODE
+# 8. EXPLAIN MODE
 # --------------------------------
 
 elif mode == "Explain":
@@ -210,11 +241,16 @@ elif mode == "Explain":
         ["Beginner", "Intermediate", "Advanced"]
     )
 
-    if st.button("🚀 Explain Topic", use_container_width=True):
+    if st.button(
+        "🚀 Explain Topic",
+        use_container_width=True
+    ):
 
         if topic.strip():
 
-            with st.spinner("StudyBuddy is preparing your explanation..."):
+            with st.spinner(
+                "StudyBuddy is preparing your explanation..."
+            ):
 
                 try:
 
@@ -223,7 +259,9 @@ elif mode == "Explain":
                         "level": level
                     })
 
-                    st.success("Your revision notes are ready!")
+                    st.success(
+                        "Your revision notes are ready!"
+                    )
 
                     st.markdown("### 📖 Revision Notes")
 
@@ -231,7 +269,9 @@ elif mode == "Explain":
 
                 except Exception as error:
 
-                    st.error(f"Error generating explanation: {error}")
+                    st.error(
+                        f"Error generating explanation: {error}"
+                    )
 
         else:
 
@@ -239,7 +279,7 @@ elif mode == "Explain":
 
 
 # --------------------------------
-# 8. FLASHCARDS MODE
+# 9. FLASHCARDS MODE
 # --------------------------------
 
 elif mode == "Flashcards":
@@ -269,11 +309,16 @@ elif mode == "Flashcards":
         value=5
     )
 
-    if st.button("✨ Generate Flashcards", use_container_width=True):
+    if st.button(
+        "✨ Generate Flashcards",
+        use_container_width=True
+    ):
 
         if topic.strip():
 
-            with st.spinner("Creating your flashcards..."):
+            with st.spinner(
+                "Creating your flashcards..."
+            ):
 
                 try:
 
@@ -287,7 +332,9 @@ elif mode == "Flashcards":
 
                 except Exception as error:
 
-                    st.error(f"Flashcard generation failed: {error}")
+                    st.error(
+                        f"Flashcard generation failed: {error}"
+                    )
 
                     st.session_state.flashcards = None
 
@@ -295,9 +342,7 @@ elif mode == "Flashcards":
 
             st.warning("Please enter a topic.")
 
-    # Display generated flashcards
-
-    if st.session_state.get("flashcards"):
+    if st.session_state.flashcards:
 
         flashcard_set = st.session_state.flashcards
 
@@ -305,9 +350,14 @@ elif mode == "Flashcards":
             f"Generated {len(flashcard_set.cards)} flashcards!"
         )
 
-        st.markdown(f"### 📚 {flashcard_set.topic}")
+        st.markdown(
+            f"### 📚 {flashcard_set.topic}"
+        )
 
-        for index, card in enumerate(flashcard_set.cards, start=1):
+        for index, card in enumerate(
+            flashcard_set.cards,
+            start=1
+        ):
 
             with st.expander(
                 f"📝 Flashcard {index}: {card.question}"
@@ -324,3 +374,118 @@ elif mode == "Flashcards":
                 st.write(card.answer)
 
         st.balloons()
+
+
+# --------------------------------
+# 10. SUMMARISE NOTES MODE
+# --------------------------------
+
+elif mode == "Summarise Notes":
+
+    st.subheader("📖 Summarise My Notes")
+
+    st.write(
+        """
+        Upload your study materials into the data folder
+        and StudyBuddy will read and summarise them
+        using AI.
+        """
+    )
+
+    st.info(
+        "Supported file formats: PDF and TXT. "
+        "Place your documents inside the data/ folder."
+    )
+
+    # Load documents
+    try:
+
+        documents = load_all("data")
+
+        if documents:
+
+            # Collect unique document sources
+            sources = sorted(set(
+                doc.metadata.get("source", "Unknown")
+                for doc in documents
+            ))
+
+            st.success(
+                f"Found {len(documents)} document pages "
+                f"from {len(sources)} files."
+            )
+
+            st.markdown("### 📂 Available Documents")
+
+            for source in sources:
+                st.write(f"📄 {os.path.basename(source)}")
+
+            st.divider()
+
+            # Summarisation button
+            if st.button(
+                "✨ Summarise My Notes",
+                use_container_width=True
+            ):
+
+                with st.spinner(
+                    "StudyBuddy is reading your documents..."
+                ):
+
+                    try:
+
+                        summary = summarise_documents(
+                            documents
+                        )
+
+                        st.session_state.document_summary = summary
+
+                        st.session_state.summary_sources = sources
+
+                    except Exception as error:
+
+                        st.error(
+                            f"Summarisation failed: {error}"
+                        )
+
+            # Display generated summary
+            if st.session_state.document_summary:
+
+                st.success(
+                    "Your summary is ready!"
+                )
+
+                st.markdown("### 📝 StudyBuddy Summary")
+
+                st.markdown(
+                    st.session_state.document_summary
+                )
+
+                st.download_button(
+                    label="⬇️ Download Summary",
+                    data=st.session_state.document_summary,
+                    file_name="studybuddy_summary.txt",
+                    mime="text/plain",
+                    use_container_width=True
+                )
+
+                st.caption(
+                    "Sources: " +
+                    ", ".join(
+                        os.path.basename(source)
+                        for source in st.session_state.summary_sources
+                    )
+                )
+
+        else:
+
+            st.warning(
+                "No PDF or TXT documents found. "
+                "Add your documents to the data/ folder."
+            )
+
+    except Exception as error:
+
+        st.error(
+            f"Error loading documents: {error}"
+        )

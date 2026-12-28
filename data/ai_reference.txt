@@ -1,0 +1,185 @@
+
+ARTIFICIAL INTELLIGENCE – STUDY NOTES
+
+1. INTRODUCTION TO ARTIFICIAL INTELLIGENCE
+
+Artificial Intelligence (AI) is a branch of computer science that focuses on creating machines and software capable of performing tasks that typically require human intelligence.
+
+These tasks include learning, reasoning, problem-solving, understanding natural language, recognizing images and making decisions.
+
+Examples:
+- ChatGPT
+- Google Gemini
+- Self-driving cars
+- Face recognition systems
+- Virtual assistants
+
+2. TYPES OF ARTIFICIAL INTELLIGENCE
+
+Artificial Intelligence can be classified into three major categories.
+
+Narrow AI:
+Narrow AI is designed to perform a specific task. It cannot independently perform every intellectual task that a human can perform.
+
+Examples include voice assistants, recommendation systems and facial recognition.
+
+General AI:
+Artificial General Intelligence refers to a hypothetical AI system that can understand, learn and perform a wide variety of intellectual tasks at a human-like level.
+
+Super AI:
+Artificial Super Intelligence is a hypothetical form of intelligence that would exceed human intelligence across most intellectual domains.
+
+3. MACHINE LEARNING
+
+Machine Learning is a subset of Artificial Intelligence that enables computers to learn patterns from data and make predictions or decisions without being explicitly programmed for every situation.
+
+Main types:
+
+Supervised Learning:
+The model learns from labelled training data.
+
+Examples:
+- Email spam detection
+- House price prediction
+- Disease classification
+
+Unsupervised Learning:
+The model identifies patterns and structures in unlabelled data.
+
+Examples:
+- Customer segmentation
+- Clustering
+- Anomaly detection
+
+Reinforcement Learning:
+An agent learns by interacting with an environment and receiving rewards or penalties.
+
+Examples:
+- Game-playing AI
+- Robotics
+- Autonomous navigation
+
+4. DEEP LEARNING
+
+Deep Learning is a subset of Machine Learning that uses artificial neural networks with multiple layers to learn complex patterns from large amounts of data.
+
+Applications:
+- Image recognition
+- Speech recognition
+- Natural language processing
+- Medical image analysis
+- Autonomous vehicles
+
+Popular architectures include CNNs, RNNs, LSTMs and Transformers.
+
+5. NATURAL LANGUAGE PROCESSING
+
+Natural Language Processing (NLP) is a field of AI that enables computers to understand, process and generate human language.
+
+Common NLP applications:
+- Text classification
+- Sentiment analysis
+- Language translation
+- Text summarisation
+- Question answering
+- Chatbots
+
+6. LARGE LANGUAGE MODELS
+
+Large Language Models (LLMs) are AI models trained on large collections of text to understand and generate human language.
+
+They can perform tasks such as answering questions, summarising documents, generating code and explaining complex concepts.
+
+Examples:
+- GPT
+- Gemini
+- Claude
+- Llama
+
+LLMs commonly use the Transformer architecture.
+
+7. WHAT IS A TRANSFORMER?
+
+A Transformer is a neural network architecture that uses attention mechanisms to process and understand relationships between tokens in a sequence.
+
+Important components:
+- Tokenisation
+- Embeddings
+- Positional information
+- Self-attention
+- Feed-forward neural networks
+
+The attention mechanism helps the model identify which parts of the input are important when processing information.
+
+8. GENERATIVE AI
+
+Generative AI refers to AI systems that can generate new content based on patterns learned from training data.
+
+Generated content can include:
+- Text
+- Images
+- Audio
+- Video
+- Computer code
+
+Examples include ChatGPT, Gemini and image-generation systems.
+
+9. AI AGENTS
+
+An AI agent is a system that can perceive information, reason about a task and take actions to achieve a specified goal.
+
+Common components:
+- Model: Processes information and generates decisions.
+- Tools: Allow the agent to interact with external systems.
+- Memory: Stores relevant information.
+- Planning: Helps determine the steps needed to complete a task.
+
+Examples:
+- Research assistants
+- Customer support agents
+- Personal scheduling assistants
+- AI coding assistants
+
+10. RETRIEVAL-AUGMENTED GENERATION
+
+Retrieval-Augmented Generation (RAG) combines information retrieval with language generation.
+
+A typical RAG workflow:
+
+1. Collect documents.
+2. Split documents into smaller chunks.
+3. Convert chunks into embeddings.
+4. Store embeddings in a vector database.
+5. Retrieve relevant information for a user query.
+6. Provide retrieved information to an LLM.
+7. Generate a grounded response.
+
+RAG helps language models answer questions using external knowledge sources.
+
+11. APPLICATIONS OF ARTIFICIAL INTELLIGENCE
+
+Healthcare:
+Medical image analysis, disease prediction and healthcare assistants.
+
+Education:
+Personalised learning, automated assessment and AI tutors.
+
+Finance:
+Fraud detection, risk assessment and algorithmic analysis.
+
+Agriculture:
+Crop monitoring, plant disease detection and yield prediction.
+
+Transportation:
+Traffic prediction, route optimisation and autonomous driving.
+
+12. KEY TAKEAWAYS
+
+- Artificial Intelligence enables machines to perform intelligent tasks.
+- Machine Learning helps systems learn patterns from data.
+- Deep Learning uses multilayer neural networks.
+- NLP enables machines to process human language.
+- LLMs generate and understand text.
+- Generative AI creates new content.
+- AI agents use models, tools and memory to accomplish tasks.
+- RAG connects LLMs with external knowledge sources.
