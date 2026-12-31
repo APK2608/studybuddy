@@ -30,6 +30,41 @@ st.set_page_config(
     layout="wide"
 )
 
+
+# DAY 11 RAG MODE
+if st.sidebar.checkbox("Ask my notes", key="day11_rag"):
+    from studybuddy.rag import ask_notes, source_label
+
+    st.title("StudyBuddy v0.2")
+    st.caption("Ask questions grounded in your notes")
+
+    question = st.text_input("Ask my notes")
+
+    if st.button("Search notes", key="rag_search"):
+        if question.strip():
+            try:
+                with st.spinner("Searching your notes..."):
+                    st.session_state["rag_result"] = ask_notes(
+                        question
+                    )
+            except Exception as error:
+                st.error(str(error))
+
+    result = st.session_state.get("rag_result")
+
+    if result:
+        st.markdown(result["answer"])
+
+        with st.expander("Retrieved source passages"):
+            for doc in result["sources"]:
+                st.markdown("**" + source_label(doc) + "**")
+                st.write(doc.page_content)
+                st.divider()
+
+    st.stop()
+
+
+
 st.title("📚 StudyBuddy")
 st.caption("Your 14-day AI study companion")
 
