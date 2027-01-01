@@ -1,8 +1,166 @@
 {
-  "name": "Day 12 - Intro Workflow",
-  "nodes": [],
-  "connections": {},
+  "name": "StudyBuddy - Day 12 - Introduction to n8n",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "18313d75-7480-4875-8d85-a32a02aee60e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=Transformer_(deep_learning_architecture)&format=json&formatversion=2&redirects=1&utm_source=chatgpt.com",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a8f53bbc-bff8-4c41-a4bf-9756b8c579ec",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fea3d84a-f8e4-47f7-9398-487d0ed52928",
+              "name": "title",
+              "value": "={{ $json.query.pages[0].title }}",
+              "type": "string"
+            },
+            {
+              "id": "8695169f-1d4b-4a6e-b7fb-c952e0849274",
+              "name": "extract",
+              "value": "={{ $json.query.pages[0].extract.slice(0, 800) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "acc87044-4254-41ba-b4f2-8847c32894e9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are StudyBuddy, an AI study assistant.\n\nTopic: {{ $json.title }}\n\nReference material:\n{{ $json.extract }}\n\nGenerate exactly 3 concise study bullet points based on the reference material.\n\nUse simple language suitable for college students.\nDo not invent information.\nReturn only the three bullet points.",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        0
+      ],
+      "id": "49c706b8-e311-49fd-b440-7a2f5213775b",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3.8-27b",
+        "options": {
+          "maxTokensToSample": 300,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "0d16d004-66a3-4096-a600-3ba5670f4eb8",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "cEiRpDSGj8TmYMpy",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
   "active": false,
-  "settings": {},
-  "versionId": "00000000-0000-0000-0000-000000000000"
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6c94d348-fc8e-4364-a3e5-9d41972d6278",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "154d95d2c42dd1adad1b59a72e79a7e96545d8d2ac92458645608fece9b228a7"
+  },
+  "nodeGroups": [],
+  "id": "NIqy6WJZ8fGjAiAc",
+  "tags": []
 }
